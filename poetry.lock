@@ -1854,14 +1854,14 @@ typing-extensions = ">=4.13.0,<5.0.0"
 
 [[package]]
 name = "langgraph"
-version = "1.2.24"
+version = "1.2.25"
 description = "Building stateful, multi-actor applications with LLMs"
 optional = false
 python-versions = ">=3.10"
 groups = ["test"]
 files = [
-    {file = "langgraph-1.2.24-py3-none-any.whl", hash = "sha256:312f9a75c1aa0dde5571da32c5c24b891e726fa9781b835b956ec6d9746fa943"},
-    {file = "langgraph-1.2.24.tar.gz", hash = "sha256:86b0dd611b7201cb393da2de0e064029c1bef520f11a5e6ee04be53c2a815bc7"},
+    {file = "langgraph-1.2.25-py3-none-any.whl", hash = "sha256:0a715309a4b379e5006f0bd0226f8c11cf7d8a18e09c5dbaed82d153d639965c"},
+    {file = "langgraph-1.2.25.tar.gz", hash = "sha256:7bc29df1258c46fb4d55dcfa0f9fb5aae4753741569ba8843ac74c1d21e1b119"},
 ]
 
 [package.dependencies]
@@ -4463,14 +4463,14 @@ files = [
 
 [[package]]
 name = "python-socketio"
-version = "5.18.1"
+version = "5.19.0"
 description = "Socket.IO server and client for Python"
 optional = false
 python-versions = ">=3.8"
 groups = ["main"]
 files = [
-    {file = "python_socketio-5.18.1-py3-none-any.whl", hash = "sha256:e768c473842be811f6dd24bd0a49cd0d4a0c994182e3eba23cc9d1489c7a697e"},
-    {file = "python_socketio-5.18.1.tar.gz", hash = "sha256:07ab0e7c94a52833a67af1dc05958ad6fb0de69adc87de9198a61b22588c40d4"},
+    {file = "python_socketio-5.19.0-py3-none-any.whl", hash = "sha256:23146e7f687f9c2e4e33f0daa0c46a21a57173c3b4d4e3193a99a0421e42c856"},
+    {file = "python_socketio-5.19.0.tar.gz", hash = "sha256:86a7119eb8c96ce647c12270bae3e7c6d7738cdfcd59715be1a4c18d1f57f8a5"},
 ]
 
 [package.dependencies]
@@ -5101,15 +5101,15 @@ full = ["httpx (>=0.27.0,<0.29.0)", "httpx2 (>=2.0.0)", "itsdangerous", "jinja2"
 
 [[package]]
 name = "strands-agents"
-version = "1.65.0"
+version = "1.69.0"
 description = "A model-driven approach to building AI agents in just a few lines of code"
 optional = true
 python-versions = ">=3.10"
 groups = ["main"]
 markers = "extra == \"strands\""
 files = [
-    {file = "strands_agents-1.65.0-py3-none-any.whl", hash = "sha256:5e8dd8538fea593763f9da9aecf72f5b71f421413ba8fafbeef1b2ccd3093658"},
-    {file = "strands_agents-1.65.0.tar.gz", hash = "sha256:cf0c348b98798723a0bf8bc001dc065e3d7a960ac09e6dfce98c2d7338fc5514"},
+    {file = "strands_agents-1.69.0-py3-none-any.whl", hash = "sha256:6b814764e8679ca609b5d09df3cd8ce442cdd09f5c8d3bccecbed48ca24854b9"},
+    {file = "strands_agents-1.69.0.tar.gz", hash = "sha256:591f4da5407a7635793c09af3e1fc4ed351a0c4737e01126c4f2632e99962977"},
 ]
 
 [package.dependencies]
@@ -5129,7 +5129,7 @@ watchdog = ">=6.0.0,<7.0.0"
 
 [package.extras]
 a2a = ["a2a-sdk (>=0.3.0,<0.4.0)", "a2a-sdk[sql] (>=0.3.0,<0.4.0)", "fastapi (>=0.133.0,<1.0.0)", "httpx (>=0.28.1,<1.0.0)", "starlette (>=1.0.0,<2.0.0)", "uvicorn (>=0.34.2,<1.0.0)"]
-all = ["a2a-sdk (>=0.3.0,<0.4.0)", "a2a-sdk[sql] (>=0.3.0,<0.4.0)", "anthropic (>=0.21.0,<3.0.0)", "aws-bedrock-token-generator (>=1.1.0,<2.0.0)", "aws-sdk-bedrock-runtime[awscrt] (>=0.11.0,<0.12.0) ; python_version >= \"3.12\"", "awscrt (==0.32.2) ; python_version >= \"3.12\"", "beautifulsoup4 (>=4.9.0,<5.0.0)", "boto3-stubs[sagemaker-runtime] (>=1.26.0,<2.0.0)", "cedar-policy-mcp-schema-generator (==0.7.0)", "cedarpy (==4.12.2)", "fastapi (>=0.133.0,<1.0.0)", "google-genai (>=1.68.0,<3.0.0)", "google-genai (>=2.0.0,<3.0.0)", "httpx (>=0.28.1,<1.0.0)", "litellm (>=1.75.9,<1.107.0)", "llama-api-client (>=0.1.0,<1.0.0)", "markdownify (>=1.1.0,<2.0.0)", "mistralai (>=2.0.0,<4.0.0)", "numpy (>=2.0.0,<3.0.0)", "ollama (>=0.4.8,<1.0.0)", "openai (>=1.68.0,<4.0.0)", "opentelemetry-exporter-otlp-proto-http (>=1.30.0,<2.0.0)", "opentelemetry-processor-baggage (>=0.51b0,<1.0b0)", "prompt-toolkit (>=3.0.0,<4.0.0)", "pywebrtc-audio (>=0.2.0,<0.3.0)", "rich (>=15.0.0,<16.0.0)", "smithy-aws-core (>=0.11.0,<0.12.0) ; python_version >= \"3.12\"", "smithy-core (>=0.8.0,<0.9.0) ; python_version >= \"3.12\"", "smithy-http[awscrt] (==0.5.0) ; python_version >= \"3.12\"", "sphinx (>=5.0.0,<10.0.0)", "sphinx-autodoc-typehints (>=1.12.0,<4.0.0)", "sphinx-rtd-theme (>=1.0.0,<4.0.0)", "starlette (>=1.0.0,<2.0.0)", "uvicorn (>=0.34.2,<1.0.0)", "websockets (>=16.0.0,<17.0.0)", "writer-sdk (>=2.2.0,<4.0.0)"]
+all = ["a2a-sdk (>=0.3.0,<0.4.0)", "a2a-sdk[sql] (>=0.3.0,<0.4.0)", "anthropic (>=0.21.0,<3.0.0)", "aws-bedrock-token-generator (>=1.1.0,<2.0.0)", "aws-sdk-bedrock-runtime[awscrt] (>=0.11.0,<0.12.0) ; python_version >= \"3.12\"", "awscrt (==0.32.2) ; python_version >= \"3.12\"", "beautifulsoup4 (>=4.13.0,<5.0.0)", "boto3-stubs[sagemaker-runtime] (>=1.26.0,<2.0.0)", "cedar-policy-mcp-schema-generator (==0.7.0)", "cedarpy (==4.12.2)", "dogwood-aws (>=1.2.0,<2.0.0)", "fastapi (>=0.133.0,<1.0.0)", "genai-prices (>=0.2.4,<0.3) ; python_version >= \"3.11\"", "google-genai (>=1.68.0,<3.0.0)", "google-genai (>=2.0.0,<3.0.0)", "httpx (>=0.28.1,<1.0.0)", "litellm (>=1.75.9,<1.107.0)", "llama-api-client (>=0.1.0,<1.0.0)", "markdownify (>=1.2.0,<2.0.0)", "mistralai (>=2.0.0,<4.0.0)", "numpy (>=2.0.0,<3.0.0)", "ollama (>=0.5.0,<1.0.0)", "openai (>=1.68.0,<4.0.0)", "opentelemetry-exporter-otlp-proto-http (>=1.30.0,<2.0.0)", "opentelemetry-processor-baggage (>=0.51b0,<1.0b0)", "prompt-toolkit (>=3.0.0,<4.0.0)", "pywebrtc-audio (>=0.2.0,<0.3.0)", "rich (>=15.0.0,<16.0.0)", "smithy-aws-core (>=0.11.0,<0.12.0) ; python_version >= \"3.12\"", "smithy-core (>=0.8.0,<0.9.0) ; python_version >= \"3.12\"", "smithy-http[awscrt] (==0.5.0) ; python_version >= \"3.12\"", "sphinx (>=5.0.0,<10.0.0)", "sphinx-autodoc-typehints (>=1.12.0,<4.0.0)", "sphinx-rtd-theme (>=1.0.0,<4.0.0)", "starlette (>=1.0.0,<2.0.0)", "uvicorn (>=0.34.2,<1.0.0)", "websockets (>=16.0.0,<17.0.0)", "writer-sdk (>=2.2.0,<4.0.0)"]
 anthropic = ["anthropic (>=0.21.0,<3.0.0)"]
 bidi = ["aws-sdk-bedrock-runtime[awscrt] (>=0.11.0,<0.12.0) ; python_version >= \"3.12\"", "awscrt (==0.32.2) ; python_version >= \"3.12\"", "smithy-aws-core (>=0.11.0,<0.12.0) ; python_version >= \"3.12\"", "smithy-core (>=0.8.0,<0.9.0) ; python_version >= \"3.12\"", "smithy-http[awscrt] (==0.5.0) ; python_version >= \"3.12\""]
 bidi-aec = ["numpy (>=2.0.0,<3.0.0)", "pywebrtc-audio (>=0.2.0,<0.3.0)"]
@@ -5140,17 +5140,19 @@ bidi-openai = ["websockets (>=16.0.0,<17.0.0)"]
 bidi-openai-live = ["openai[realtime] (>=3.35.1,<4.0.0)"]
 bidi-pyaudio = ["pyaudio (>=0.2.0,<0.3.0)"]
 cedar = ["cedar-policy-mcp-schema-generator (==0.7.0)", "cedarpy (==4.12.2)"]
-dev = ["commitizen (>=4.4.0,<5.0.0)", "hatch (>=1.0.0,<2.0.0)", "moto (>=5.1.0,<6.0.0)", "mypy (>=1.15.0,<2.4.0)", "pre-commit (>=3.2.0,<4.7.0)", "pytest (>=9.0.0,<10.0.0)", "pytest-asyncio (>=1.0.0,<1.5.0)", "pytest-cov (>=7.0.0,<8.0.0)", "pytest-timeout (>=2.0.0,<3.0.0)", "pytest-xdist (>=3.0.0,<4.0.0)", "ruff (>=0.16.0,<0.18.0)", "tenacity (>=9.0.0,<10.0.0)"]
+cost-estimator = ["genai-prices (>=0.2.4,<0.3) ; python_version >= \"3.11\""]
+dev = ["commitizen (>=4.4.0,<5.0.0)", "hatch (>=1.0.0,<2.0.0)", "moto (>=5.1.0,<6.0.0)", "mypy (>=2.0.0,<3.0.0)", "pre-commit (>=3.2.0,<4.7.0)", "pytest (>=9.0.0,<10.0.0)", "pytest-asyncio (>=1.0.0,<1.5.0)", "pytest-cov (>=7.0.0,<8.0.0)", "pytest-timeout (>=2.0.0,<3.0.0)", "pytest-xdist (>=3.0.0,<4.0.0)", "ruff (>=0.16.0,<0.18.0)", "tenacity (>=9.0.0,<10.0.0)"]
 docs = ["sphinx (>=5.0.0,<10.0.0)", "sphinx-autodoc-typehints (>=1.12.0,<4.0.0)", "sphinx-rtd-theme (>=1.0.0,<4.0.0)"]
+dogwood = ["dogwood-aws (>=1.2.0,<2.0.0)"]
 gemini = ["google-genai (>=1.68.0,<3.0.0)"]
 litellm = ["litellm (>=1.75.9,<1.107.0)", "openai (>=1.68.0,<4.0.0)"]
 llamaapi = ["llama-api-client (>=0.1.0,<1.0.0)"]
 mistral = ["mistralai (>=2.0.0,<4.0.0)"]
-ollama = ["ollama (>=0.4.8,<1.0.0)"]
+ollama = ["ollama (>=0.5.0,<1.0.0)"]
 openai = ["aws-bedrock-token-generator (>=1.1.0,<2.0.0)", "openai (>=1.68.0,<4.0.0)"]
 otel = ["opentelemetry-exporter-otlp-proto-http (>=1.30.0,<2.0.0)", "opentelemetry-processor-baggage (>=0.51b0,<1.0b0)"]
 sagemaker = ["boto3-stubs[sagemaker-runtime] (>=1.26.0,<2.0.0)", "openai (>=1.68.0,<4.0.0)"]
-web-fetch = ["beautifulsoup4 (>=4.9.0,<5.0.0)", "markdownify (>=1.1.0,<2.0.0)"]
+web-fetch = ["beautifulsoup4 (>=4.13.0,<5.0.0)", "markdownify (>=1.2.0,<2.0.0)"]
 writer = ["writer-sdk (>=2.2.0,<4.0.0)"]
 
 [[package]]
@@ -6328,4 +6330,4 @@ traceloop = ["traceloop-sdk"]
 [metadata]
 lock-version = "2.1"
 python-versions = "^3.10"
-content-hash = "c8996566ecbf63af2eee62b9c594bc19a2665d3626defe1d47dddc4a2728655f"
+content-hash = "0ca894b22e1c021d3cdd0d667c7d8205af9d1b8dc6f4ef53a04b4e0e6b1d984b"
