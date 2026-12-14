@@ -1063,6 +1063,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Error Codes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fastapi-settlement-failures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FastAPI settlement failures
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1728,6 +1745,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Error Codes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fastapi-settlement-failures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FastAPI settlement failures
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -2737,6 +2771,24 @@ For how to build one, crypto or card, see
 </tr>
 </tbody>
 </table>
+<h3 id="fastapi-settlement-failures">FastAPI settlement failures<a class="headerlink" href="#fastapi-settlement-failures" title="Permanent link">&para;</a></h3>
+<p>An explicit <code>success: false</code> settlement returns HTTP 402 and withholds the
+protected response. No receipt is attached, <code>on_after_settle</code> does not run, and
+<code>payment_context.credits_to_settle</code> becomes zero. The error log and
+<code>on_payment_error</code> report the failure. FastAPI dispatch settles before sending
+response headers, including for <code>StreamingResponse</code>, so it can also withhold a
+stream at this point without buffering its body. A stream already delivered by
+another transport cannot be recalled. A failed settlement does not prove that
+no earlier charge occurred.</p>
+<p>Raised settlement errors use their actual HTTP status (<code>PaymentsError.http_status</code>):
+400–499 refusals withhold output, except 408, 425 and 429. Those exceptions,
+5xx, network errors and errors without a status preserve delivery and report
+an <strong>unknown outcome</strong> through the warning log and <code>on_payment_error</code>. The hook
+is observational on unknown outcomes; its return value is ignored. No payment
+receipt or success callback is emitted and settlement is not retried. Payment
+may already have completed. The context amount remains the requested amount,
+not confirmed payment. The existing already-used-token refusal remains
+deterministic even when its HTTP status is unavailable.</p>
 <h2 id="next-steps">Next Steps<a class="headerlink" href="#next-steps" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../08-validation-of-requests/">Request Validation</a> - More validation patterns</li>

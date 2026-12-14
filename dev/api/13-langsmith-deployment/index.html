@@ -1544,12 +1544,14 @@
 <a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>  │     ├─ if response is 2xx:
 <a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>  │     │     ├─ facilitator.settle_permissions(...)
 <a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>  │     │     ├─ on success → attach settlement receipt to payment-response header
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>  │     │     └─ on failure → log + return response unchanged at 200
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>  │     └─ else: skip settle (no charge for failed runs)
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>  │
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>Response out
+<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>  │     │     ├─ explicit denial / deterministic refusal → 402, withhold output
+<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>  │     │     └─ unknown outcome → warn + preserve delivery without a receipt
+<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>  │     └─ else: skip settle (no charge for failed runs)
+<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>  │
+<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>Response out
 </code></pre></div>
-<p>Agent exceptions propagate naturally to the ASGI runtime as 5xx — buyers are not charged for failed runs. Settle failures after a successful 2xx response are logged at <code>ERROR</code> and do not surface to the client (the buyer already received the value).</p>
+<p>Agent exceptions propagate naturally to the ASGI runtime as 5xx — buyers are not charged for failed runs. A returned <code>success: false</code> settlement withholds the protected output, returns a generic 402, clears the settled-credit context and attaches no receipt. This also applies to streamed responses because dispatch has not sent their headers yet. The failure is logged and the settlement trace is marked failed.</p>
+<p>Raised settlement errors use the same policy as the FastAPI middleware: HTTP 400–499 refusals withhold output except 408, 425 and 429. Those exceptions, 5xx, network errors and errors without a status preserve delivery, log an unknown outcome and attach no receipt. Payment may already have completed; settlement is not retried. Already-used-token errors remain deterministic even without a status.</p>
 <h2 id="routeconfig"><code>RouteConfig</code><a class="headerlink" href="#routeconfig" title="Permanent link">&para;</a></h2>
 <p>Per-route pricing. Routes that don't match an incoming request pass through ungated.</p>
 <h3 id="fields">Fields<a class="headerlink" href="#fields" title="Permanent link">&para;</a></h3>
