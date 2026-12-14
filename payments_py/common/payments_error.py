@@ -2,6 +2,8 @@
 Custom error class for the Nevermined Payments protocol.
 """
 
+from typing import Optional
+
 
 class PaymentsError(Exception):
     """
@@ -16,6 +18,8 @@ class PaymentsError(Exception):
         super().__init__(message)
         self.name = "PaymentsError"
         self.code = code
+        # Available only when a backend HTTP response was received.
+        self.http_status: Optional[int] = None
 
     @classmethod
     def unauthorized(cls, message: str = "Unauthorized"):
@@ -82,4 +86,6 @@ class PaymentsError(Exception):
                 error_message = f"{error_message} — {body['hint']}"
             if body.get("details"):
                 error_message = f"{error_message} ({body['details']})"
-        return cls(f"{error_message} (HTTP {response.status_code})", error_code)
+        result = cls(f"{error_message} (HTTP {response.status_code})", error_code)
+        result.http_status = response.status_code
+        return result

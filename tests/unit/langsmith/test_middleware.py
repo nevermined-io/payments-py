@@ -3,7 +3,7 @@
 Mirrors the structure of tests/unit/x402/test_fastapi_middleware.py and adds
 coverage for the LangSmith-specific surface: the build_payment_app factory,
 env-var fallback for single-plan deployments, FastAPI-style {param} path
-matching, and the settle-failure-still-returns-200 contract.
+matching, and settlement-denial versus unknown-outcome delivery.
 """
 
 import base64
@@ -13,7 +13,7 @@ from unittest.mock import MagicMock
 
 import pytest
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.testclient import TestClient
 from pydantic import BaseModel
 
@@ -24,12 +24,90 @@ from payments_py.langsmith import (
     build_payment_app,
 )
 from payments_py.langsmith import middleware as ls_middleware
+from payments_py.common.payments_error import PaymentsError
 from payments_py.x402.types import SettleResponse, VerifyResponse
 from tests.asgi_raw import payment_required, required_plan, send_raw
+from tests.x402_responses import make_settle_response
 
 
 class QueryRequest(BaseModel):
     query: str
+
+
+@pytest.mark.parametrize("streamed", [False, True])
+def test_returned_settlement_denial_withholds_output(
+    mock_payments, valid_token, streamed, caplog
+):
+    mock_payments.facilitator.settle_permissions.return_value = make_settle_response(
+        success=False, error_reason="private settlement detail"
+    )
+    contexts = []
+    app = FastAPI()
+    app.add_middleware(
+        PaymentMiddleware,
+        payments=mock_payments,
+        routes={"GET /paid": {"plan_id": "test-plan-123", "credits": 1}},
+    )
+
+    @app.get("/paid")
+    async def paid(request: Request):
+        contexts.append(request.state.payment_context)
+        if streamed:
+
+            async def body():
+                yield b"protected output"
+
+            return StreamingResponse(body())
+        return JSONResponse({"answer": "protected output"})
+
+    with TestClient(app) as client:
+        response = client.get(
+            "/paid", headers={X402_HEADERS["PAYMENT_SIGNATURE"]: valid_token}
+        )
+    assert response.status_code == 402
+    assert "protected output" not in response.text
+    assert "private settlement detail" not in response.text
+    assert X402_HEADERS["PAYMENT_RESPONSE"] not in response.headers
+    assert X402_HEADERS["PAYMENT_REQUIRED"] in response.headers
+    assert contexts[0].credits_to_settle == 0
+    assert "settlement" in caplog.text
+    mock_payments.facilitator.settle_permissions.assert_called_once()
+
+
+@pytest.mark.parametrize("status", [400, 402, 403, 408, 425, 429, 500, 503, None])
+def test_raised_settlement_policy(mock_payments, valid_token, status, caplog):
+    error = PaymentsError("private settlement detail", "BCK.X402.TEST")
+    error.http_status = status
+    mock_payments.facilitator.settle_permissions.side_effect = error
+    with TestClient(_build_test_app(mock_payments)) as client:
+        response = client.post(
+            "/ask",
+            json={"query": "hi"},
+            headers={X402_HEADERS["PAYMENT_SIGNATURE"]: valid_token},
+        )
+    refused = status in (400, 402, 403)
+    assert response.status_code == (402 if refused else 200)
+    assert ("Answer to:" in response.text) is not refused
+    assert "private settlement detail" not in response.text
+    assert X402_HEADERS["PAYMENT_RESPONSE"] not in response.headers
+    if not refused:
+        assert "outcome unknown" in caplog.text
+    mock_payments.facilitator.settle_permissions.assert_called_once()
+
+
+def test_spent_token_withholds_output(mock_payments, valid_token):
+    mock_payments.facilitator.settle_permissions.side_effect = PaymentsError(
+        "spent", "BCK.X402.0059"
+    )
+    with TestClient(_build_test_app(mock_payments)) as client:
+        response = client.post(
+            "/ask",
+            json={"query": "hi"},
+            headers={X402_HEADERS["PAYMENT_SIGNATURE"]: valid_token},
+        )
+    assert response.status_code == 402
+    assert "Answer to:" not in response.text
+    assert X402_HEADERS["PAYMENT_RESPONSE"] not in response.headers
 
 
 @pytest.fixture
@@ -234,12 +312,12 @@ class TestPaymentMiddleware:
     def test_settle_failure_still_returns_200(
         self, client, valid_token, mock_payments, caplog
     ):
-        """Settle raising AFTER a 2xx response must not surface to the client."""
+        """An unknown settlement outcome preserves delivery without a receipt."""
         mock_payments.facilitator.settle_permissions.side_effect = RuntimeError(
             "facilitator down"
         )
 
-        with caplog.at_level("ERROR"):
+        with caplog.at_level("WARNING"):
             response = client.post(
                 "/ask",
                 headers={X402_HEADERS["PAYMENT_SIGNATURE"]: valid_token},
@@ -248,9 +326,9 @@ class TestPaymentMiddleware:
 
         assert response.status_code == 200
         assert response.json()["response"] == "Answer to: hi"
-        # Settle failures must be logged at ERROR level
+        # A transport error leaves the payment outcome unknown.
         assert any(
-            "x402 settlement failed" in rec.message
+            "x402 settlement outcome unknown" in rec.message
             and "facilitator down" in rec.message
             for rec in caplog.records
         )
