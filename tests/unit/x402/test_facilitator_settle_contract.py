@@ -12,7 +12,9 @@ import logging
 from unittest.mock import MagicMock, patch
 
 import pytest
+import requests
 
+from payments_py.common.payments_error import PaymentsError
 from payments_py.x402.facilitator_api import FacilitatorAPI
 from payments_py.x402.helpers import build_payment_required
 from tests.x402_responses import make_settle_response
@@ -94,6 +96,24 @@ class TestBatchAndMarginBinding:
             margin_percent=0,
         )
         assert _sent_body(mock_post)["marginPercent"] == 0
+
+
+class TestRaisedSettlementStatus:
+    @pytest.mark.parametrize("status", [400, 402, 408, 429, 500, 503])
+    @pytest.mark.parametrize("code", ["BCK.X402.TEST", "BCK.X402.0059"])
+    @patch("payments_py.x402.facilitator_api.requests.post")
+    def test_preserves_http_status(self, mock_post, mock_options, status, code):
+        response = MagicMock()
+        response.status_code = status
+        response.json.return_value = {"code": code, "message": "refusal"}
+        response.raise_for_status.side_effect = requests.HTTPError(response=response)
+        mock_post.return_value = response
+        with pytest.raises(PaymentsError) as caught:
+            FacilitatorAPI(mock_options).settle_permissions(
+                payment_required=PAYMENT_REQUIRED, x402_access_token="tok"
+            )
+        assert caught.value.code == code
+        assert caught.value.http_status == status
 
 
 class TestSuccessNotTrueWarns:

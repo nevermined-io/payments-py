@@ -27,6 +27,7 @@ from payments_py.mpp.errors import (
 from payments_py.x402.fastapi import PaymentMiddleware, PaymentMiddlewareOptions
 from payments_py.x402.fastapi import mpp_support
 from tests.asgi_stream import STREAMED, StreamProbe
+from tests.x402_responses import make_settle_response
 
 from .fixtures import mpp_credential_fixture
 
@@ -802,6 +803,7 @@ class TestProtocolRouting:
     def test_falls_through_to_x402_when_a_token_is_present_and_no_credential_is(
         self, payments
     ):
+        payments.facilitator.settle_permissions.return_value = make_settle_response()
         response = client(payments).post(
             "/ask", json={"q": "hi"}, headers={"payment-signature": "x402-token"}
         )

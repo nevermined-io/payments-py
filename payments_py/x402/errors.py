@@ -67,7 +67,9 @@ def x402_error_from_response(
     """
     error = PaymentsError.from_response(response, fallback_message)
     if error.code == X402_TOKEN_ALREADY_USED_CODE:
-        return AccessTokenAlreadyUsedError(f"{error} — {_ALREADY_USED_REMEDY}")
+        upgraded = AccessTokenAlreadyUsedError(f"{error} — {_ALREADY_USED_REMEDY}")
+        upgraded.http_status = error.http_status
+        return upgraded
     return error
 
 

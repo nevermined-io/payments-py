@@ -97,13 +97,16 @@ Request in
   │     ├─ if response is 2xx:
   │     │     ├─ facilitator.settle_permissions(...)
   │     │     ├─ on success → attach settlement receipt to payment-response header
-  │     │     └─ on failure → log + return response unchanged at 200
+  │     │     ├─ explicit denial / deterministic refusal → 402, withhold output
+  │     │     └─ unknown outcome → warn + preserve delivery without a receipt
   │     └─ else: skip settle (no charge for failed runs)
   │
 Response out
 ```
 
-Agent exceptions propagate naturally to the ASGI runtime as 5xx — buyers are not charged for failed runs. Settle failures after a successful 2xx response are logged at `ERROR` and do not surface to the client (the buyer already received the value).
+Agent exceptions propagate naturally to the ASGI runtime as 5xx — buyers are not charged for failed runs. A returned `success: false` settlement withholds the protected output, returns a generic 402, clears the settled-credit context and attaches no receipt. This also applies to streamed responses because dispatch has not sent their headers yet. The failure is logged and the settlement trace is marked failed.
+
+Raised settlement errors use the same policy as the FastAPI middleware: HTTP 400–499 refusals withhold output except 408, 425 and 429. Those exceptions, 5xx, network errors and errors without a status preserve delivery, log an unknown outcome and attach no receipt. Payment may already have completed; settlement is not retried. Already-used-token errors remain deterministic even without a status.
 
 ## `RouteConfig`
 
