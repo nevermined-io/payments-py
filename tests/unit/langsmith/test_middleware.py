@@ -27,6 +27,7 @@ from payments_py.langsmith import middleware as ls_middleware
 from payments_py.common.payments_error import PaymentsError
 from payments_py.x402.types import SettleResponse, VerifyResponse
 from tests.asgi_raw import payment_required, required_plan, send_raw
+from tests.x402_responses import make_settle_response
 
 
 class QueryRequest(BaseModel):
@@ -37,7 +38,7 @@ class QueryRequest(BaseModel):
 def test_returned_settlement_denial_withholds_output(
     mock_payments, valid_token, streamed, caplog
 ):
-    mock_payments.facilitator.settle_permissions.return_value = SettleResponse(
+    mock_payments.facilitator.settle_permissions.return_value = make_settle_response(
         success=False, error_reason="private settlement detail"
     )
     contexts = []

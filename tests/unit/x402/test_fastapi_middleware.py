@@ -134,8 +134,8 @@ class TestPaymentMiddleware:
             ),
         )
         if kind == "returned":
-            mock_payments.facilitator.settle_permissions.return_value = SettleResponse(
-                success=False
+            mock_payments.facilitator.settle_permissions.return_value = (
+                make_settle_response(success=False)
             )
         else:
             error = PaymentsError(
@@ -223,8 +223,10 @@ class TestPaymentMiddleware:
             side_effect=RuntimeError("hook failed") if hook_raises else None
         )
         error_hook.return_value = None
-        mock_payments.facilitator.settle_permissions.return_value = SettleResponse(
-            success=False, error_reason="private settlement detail"
+        mock_payments.facilitator.settle_permissions.return_value = (
+            make_settle_response(
+                success=False, error_reason="private settlement detail"
+            )
         )
         contexts = []
         app = FastAPI()
