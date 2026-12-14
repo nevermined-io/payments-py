@@ -72,6 +72,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
+from payments_py.common.payments_error import PaymentsError
 from payments_py.x402.fastapi.mpp_flow import MppFlow
 from payments_py.x402.fastapi.mpp_support import (
     extract_credential,
@@ -371,10 +372,7 @@ class PaymentMiddleware(BaseHTTPMiddleware):
         if not 200 <= response.status_code < 300:
             return response
 
-        # Settle phase. Failures here are caught locally so the buyer-
-        # visible response stays at the original 2xx - the agent already
-        # delivered the value; an internal settle reconciliation failure
-        # is not their problem.
+        # Settle before dispatch sends response headers.
         #
         # The try is narrowed to the settle call alone. Everything after it —
         # attaching the receipt, the on_after_settle hook — runs when settlement
@@ -399,6 +397,7 @@ class PaymentMiddleware(BaseHTTPMiddleware):
             # body for free. That is the exact case
             # `is_access_token_already_used` was written for.
             if is_access_token_already_used(settle_error):
+                payment_context.credits_to_settle = 0
                 # A SPENT v3 token is not a settle failure — it is an unpaid
                 # request, and it must not be served.
                 #
@@ -428,11 +427,16 @@ class PaymentMiddleware(BaseHTTPMiddleware):
                 # skipped on the one 402 that means "work delivered, unpaid" —
                 # the signal that someone is replaying tokens against them.
                 if self.options.on_payment_error:
-                    custom_response = await self.options.on_payment_error(
-                        settle_error, request
-                    )
-                    if custom_response:
-                        return custom_response
+                    try:
+                        custom_response = await self.options.on_payment_error(
+                            settle_error, request
+                        )
+                        if custom_response:
+                            return custom_response
+                    except Exception as hook_error:
+                        logger.error(
+                            "x402 settlement error hook failed: %s", hook_error
+                        )
                 return _send_payment_required(
                     payment_required,
                     "This x402 access token was already used. A v3 token is "
@@ -440,14 +444,29 @@ class PaymentMiddleware(BaseHTTPMiddleware):
                     "new access token for each paid request.",
                 )
 
-            # Log but don't fail the response if settlement fails.
-            #
-            # Scoped to failures the buyer is not responsible for — a backend
-            # outage, a timeout, a reconciliation error. The agent already
-            # delivered the value, so punishing the buyer for our infrastructure
-            # would be wrong. A spent token is NOT one of these; see above.
+            # Preserve the existing transient-error delivery policy.
             logger.error("x402 settlement failed: %s", settle_error)
             return response
+
+        if settlement.success is not True:
+            payment_context.credits_to_settle = 0
+            denial_error = PaymentsError.payment_required(
+                settlement.error_reason or "Payment settlement failed"
+            )
+            logger.error("x402 settlement failed: %s", denial_error)
+            if self.options.on_payment_error:
+                try:
+                    custom_response = await self.options.on_payment_error(
+                        denial_error, request
+                    )
+                    if custom_response:
+                        return custom_response
+                except Exception as hook_error:
+                    logger.error("x402 settlement error hook failed: %s", hook_error)
+            return _send_payment_required(
+                payment_required,
+                "Payment settlement failed. The protected response was withheld.",
+            )
 
         # Settlement succeeded past this point, so the buyer has PAID. Nothing
         # below may withhold the body, whatever it raises.

@@ -66,6 +66,7 @@ from payments_py.langsmith.spans import (
     verify_span,
 )
 from payments_py.x402.helpers import build_payment_required
+from payments_py.x402.errors import is_access_token_already_used
 from payments_py.x402.resolve_scheme import resolve_network, resolve_scheme
 from payments_py.x402.routing import compile_routes, match_route, request_paths
 from payments_py.x402.types import (
@@ -204,9 +205,8 @@ class PaymentMiddleware(BaseHTTPMiddleware):
        payments.facilitator.settle_permissions and attach the receipt to the
        payment-response response header. Non-2xx responses skip settlement
        so buyers are not charged for failed runs.
-    7. Settlement failures after a successful agent response are logged at
-       ERROR level but do not change the response - the buyer already got
-       the value.
+    7. Explicit settlement denials and deterministic refusals withhold the
+       response. Unknown outcomes preserve delivery without a receipt.
     """
 
     def __init__(
@@ -393,11 +393,8 @@ class PaymentMiddleware(BaseHTTPMiddleware):
                 if not 200 <= response.status_code < 300:
                     return response
 
-                # Settle phase. Settlement failures raise from inside the
-                # settle span (so LangSmith marks it failed) but are caught
-                # IMMEDIATELY OUTSIDE the span - the parent trace stays
-                # success because the buyer-visible outcome is still a 200
-                # with value delivered.
+                # Settle before releasing the protected response. An explicit
+                # denial marks both the settlement span and parent as failed.
                 settle_start = time.monotonic()
                 try:
                     with settlement_span(
@@ -423,10 +420,27 @@ class PaymentMiddleware(BaseHTTPMiddleware):
                             duration_ms=settle_duration_ms,
                             token=token,
                         )
+                        if settlement.success is not True:
+                            request.state.payment_context.credits_to_settle = 0
+                            logger.error(
+                                "x402 settlement failed for plan_id=%s: %s",
+                                route_config.plan_id,
+                                settlement.error_reason or "no reason given",
+                            )
+                            raise PaymentRequiredError(
+                                "Payment settlement failed. The protected response was withheld.",
+                                payment_required=payment_required,
+                            )
                 except Exception as settle_error:
-                    # Settle span saw the exception in its __exit__ and is
-                    # marked failed in LangSmith. Suppress here so the parent
-                    # trace stays success - buyer received value at 200.
+                    if isinstance(settle_error, PaymentRequiredError):
+                        raise
+                    if is_access_token_already_used(settle_error):
+                        request.state.payment_context.credits_to_settle = 0
+                        logger.error("x402 settlement failed: %s", settle_error)
+                        raise PaymentRequiredError(
+                            "Payment settlement failed. The protected response was withheld.",
+                            payment_required=payment_required,
+                        ) from settle_error
                     logger.error(
                         "x402 settlement failed for plan_id=%s after 2xx response: %s",
                         route_config.plan_id,

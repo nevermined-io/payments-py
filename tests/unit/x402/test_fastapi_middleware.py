@@ -13,6 +13,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.testclient import TestClient
 from pydantic import BaseModel
 
+from payments_py.common.payments_error import PaymentsError
 from payments_py.x402.fastapi import (
     PaymentMiddleware,
     X402_HEADERS,
@@ -117,6 +118,111 @@ def valid_token():
 
 class TestPaymentMiddleware:
     """Tests for PaymentMiddleware class."""
+
+    @pytest.mark.parametrize("kind", ["returned", "spent"])
+    @pytest.mark.parametrize("hook_mode", ["observe", "custom", "raise"])
+    def test_settlement_error_hook_policy(
+        self, mock_payments, valid_token, kind, hook_mode
+    ):
+        after = AsyncMock()
+        error_hook = AsyncMock(
+            side_effect=RuntimeError("hook failed") if hook_mode == "raise" else None,
+            return_value=(
+                JSONResponse(status_code=418, content={"custom": True})
+                if hook_mode == "custom"
+                else None
+            ),
+        )
+        if kind == "returned":
+            mock_payments.facilitator.settle_permissions.return_value = SettleResponse(
+                success=False
+            )
+        else:
+            error = PaymentsError(
+                "settlement detail",
+                "BCK.X402.0059" if kind == "spent" else "BCK.X402.TEST",
+            )
+            mock_payments.facilitator.settle_permissions.side_effect = error
+        contexts = []
+        app = FastAPI()
+        app.add_middleware(
+            PaymentMiddleware,
+            payments=mock_payments,
+            routes={"GET /paid": {"plan_id": "test-plan-123", "credits": 1}},
+            options=PaymentMiddlewareOptions(
+                on_after_settle=after, on_payment_error=error_hook
+            ),
+        )
+
+        @app.get("/paid")
+        async def paid(request: Request):
+            contexts.append(request.state.payment_context)
+            return JSONResponse({"answer": "protected output"})
+
+        with TestClient(app) as client:
+            response = client.get(
+                "/paid", headers={X402_HEADERS["PAYMENT_SIGNATURE"]: valid_token}
+            )
+        unknown = kind == "unknown"
+        assert response.status_code == (
+            200 if unknown else 418 if hook_mode == "custom" else 402
+        )
+        assert ("protected output" in response.text) is unknown
+        assert contexts[0].credits_to_settle == (1 if unknown else 0)
+        assert X402_HEADERS["PAYMENT_RESPONSE"] not in response.headers
+        after.assert_not_awaited()
+        error_hook.assert_awaited_once()
+        mock_payments.facilitator.settle_permissions.assert_called_once()
+
+    @pytest.mark.parametrize("streamed", [False, True])
+    @pytest.mark.parametrize("hook_raises", [False, True])
+    def test_returned_settlement_denial_withholds_output(
+        self, mock_payments, valid_token, streamed, hook_raises, caplog
+    ):
+        after = AsyncMock()
+        error_hook = AsyncMock(
+            side_effect=RuntimeError("hook failed") if hook_raises else None
+        )
+        error_hook.return_value = None
+        mock_payments.facilitator.settle_permissions.return_value = SettleResponse(
+            success=False, error_reason="private settlement detail"
+        )
+        contexts = []
+        app = FastAPI()
+        app.add_middleware(
+            PaymentMiddleware,
+            payments=mock_payments,
+            routes={"GET /paid": {"plan_id": "test-plan-123", "credits": 1}},
+            options=PaymentMiddlewareOptions(
+                on_after_settle=after, on_payment_error=error_hook
+            ),
+        )
+
+        @app.get("/paid")
+        async def paid(request: Request):
+            contexts.append(request.state.payment_context)
+            if streamed:
+
+                async def body():
+                    yield b"protected output"
+
+                return StreamingResponse(body())
+            return JSONResponse({"answer": "protected output"})
+
+        with TestClient(app) as client:
+            response = client.get(
+                "/paid", headers={X402_HEADERS["PAYMENT_SIGNATURE"]: valid_token}
+            )
+        assert response.status_code == 402
+        assert "protected output" not in response.text
+        assert "private settlement detail" not in response.text
+        assert X402_HEADERS["PAYMENT_RESPONSE"] not in response.headers
+        assert X402_HEADERS["PAYMENT_REQUIRED"] in response.headers
+        after.assert_not_awaited()
+        error_hook.assert_awaited_once()
+        assert contexts[0].credits_to_settle == 0
+        assert "settlement" in caplog.text
+        mock_payments.facilitator.settle_permissions.assert_called_once()
 
     def test_unprotected_route_passes_through(self, client):
         """Test that unprotected routes are not affected by middleware."""
@@ -688,9 +794,7 @@ class TestSpentTokenIsNotServed:
     def test_transient_settle_failure_still_serves_the_response(
         self, client, mock_payments
     ):
-        """The withholding is scoped to a spent token. A backend outage is not
-        the buyer's fault and the value was already delivered, so that branch
-        must keep returning the agent's output."""
+        """An outage leaves the payment outcome unknown, so preserve delivery."""
         mock_payments.facilitator.settle_permissions.side_effect = RuntimeError(
             "backend down"
         )
