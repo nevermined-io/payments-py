@@ -434,15 +434,21 @@ class PaymentMiddleware(BaseHTTPMiddleware):
                 except Exception as settle_error:
                     if isinstance(settle_error, PaymentRequiredError):
                         raise
-                    if is_access_token_already_used(settle_error):
+                    status = getattr(settle_error, "http_status", None)
+                    refused = is_access_token_already_used(settle_error) or (
+                        isinstance(status, int)
+                        and 400 <= status < 500
+                        and status not in (408, 425, 429)
+                    )
+                    if refused:
                         request.state.payment_context.credits_to_settle = 0
                         logger.error("x402 settlement failed: %s", settle_error)
                         raise PaymentRequiredError(
                             "Payment settlement failed. The protected response was withheld.",
                             payment_required=payment_required,
                         ) from settle_error
-                    logger.error(
-                        "x402 settlement failed for plan_id=%s after 2xx response: %s",
+                    logger.warning(
+                        "x402 settlement outcome unknown (payment may have completed) for plan_id=%s: %s",
                         route_config.plan_id,
                         settle_error,
                     )

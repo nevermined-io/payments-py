@@ -73,6 +73,27 @@ def test_returned_settlement_denial_withholds_output(
     mock_payments.facilitator.settle_permissions.assert_called_once()
 
 
+@pytest.mark.parametrize("status", [400, 402, 403, 408, 425, 429, 500, 503, None])
+def test_raised_settlement_policy(mock_payments, valid_token, status, caplog):
+    error = PaymentsError("private settlement detail", "BCK.X402.TEST")
+    error.http_status = status
+    mock_payments.facilitator.settle_permissions.side_effect = error
+    with TestClient(_build_test_app(mock_payments)) as client:
+        response = client.post(
+            "/ask",
+            json={"query": "hi"},
+            headers={X402_HEADERS["PAYMENT_SIGNATURE"]: valid_token},
+        )
+    refused = status in (400, 402, 403)
+    assert response.status_code == (402 if refused else 200)
+    assert ("Answer to:" in response.text) is not refused
+    assert "private settlement detail" not in response.text
+    assert X402_HEADERS["PAYMENT_RESPONSE"] not in response.headers
+    if not refused:
+        assert "outcome unknown" in caplog.text
+    mock_payments.facilitator.settle_permissions.assert_called_once()
+
+
 def test_spent_token_withholds_output(mock_payments, valid_token):
     mock_payments.facilitator.settle_permissions.side_effect = PaymentsError(
         "spent", "BCK.X402.0059"
@@ -295,7 +316,7 @@ class TestPaymentMiddleware:
             "facilitator down"
         )
 
-        with caplog.at_level("ERROR"):
+        with caplog.at_level("WARNING"):
             response = client.post(
                 "/ask",
                 headers={X402_HEADERS["PAYMENT_SIGNATURE"]: valid_token},
@@ -306,7 +327,7 @@ class TestPaymentMiddleware:
         assert response.json()["response"] == "Answer to: hi"
         # A transport error leaves the payment outcome unknown.
         assert any(
-            "x402 settlement failed" in rec.message
+            "x402 settlement outcome unknown" in rec.message
             and "facilitator down" in rec.message
             for rec in caplog.records
         )

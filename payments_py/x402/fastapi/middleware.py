@@ -372,7 +372,9 @@ class PaymentMiddleware(BaseHTTPMiddleware):
         if not 200 <= response.status_code < 300:
             return response
 
-        # Settle before dispatch sends response headers.
+        # Settle before dispatch sends response headers. A deterministic
+        # refusal withholds the body; an unknown outcome preserves delivery
+        # because a payment may already have completed.
         #
         # The try is narrowed to the settle call alone. Everything after it —
         # attaching the receipt, the on_after_settle hook — runs when settlement
@@ -444,8 +446,34 @@ class PaymentMiddleware(BaseHTTPMiddleware):
                     "new access token for each paid request.",
                 )
 
-            # Preserve the existing transient-error delivery policy.
-            logger.error("x402 settlement failed: %s", settle_error)
+            status = getattr(settle_error, "http_status", None)
+            refused = (
+                isinstance(status, int)
+                and 400 <= status < 500
+                and status not in (408, 425, 429)
+            )
+            if refused:
+                payment_context.credits_to_settle = 0
+                logger.error("x402 settlement failed: %s", settle_error)
+            else:
+                logger.warning(
+                    "x402 settlement outcome unknown (payment may have completed): %s",
+                    settle_error,
+                )
+            if self.options.on_payment_error:
+                try:
+                    custom_response = await self.options.on_payment_error(
+                        settle_error, request
+                    )
+                    if refused and custom_response:
+                        return custom_response
+                except Exception as hook_error:
+                    logger.error("x402 settlement error hook failed: %s", hook_error)
+            if refused:
+                return _send_payment_required(
+                    payment_required,
+                    "Payment settlement failed. The protected response was withheld.",
+                )
             return response
 
         if settlement.success is not True:

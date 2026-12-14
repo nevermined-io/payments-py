@@ -119,7 +119,7 @@ def valid_token():
 class TestPaymentMiddleware:
     """Tests for PaymentMiddleware class."""
 
-    @pytest.mark.parametrize("kind", ["returned", "spent"])
+    @pytest.mark.parametrize("kind", ["returned", "refused", "spent", "unknown"])
     @pytest.mark.parametrize("hook_mode", ["observe", "custom", "raise"])
     def test_settlement_error_hook_policy(
         self, mock_payments, valid_token, kind, hook_mode
@@ -142,6 +142,7 @@ class TestPaymentMiddleware:
                 "settlement detail",
                 "BCK.X402.0059" if kind == "spent" else "BCK.X402.TEST",
             )
+            error.http_status = 503 if kind == "unknown" else 402
             mock_payments.facilitator.settle_permissions.side_effect = error
         contexts = []
         app = FastAPI()
@@ -173,6 +174,44 @@ class TestPaymentMiddleware:
         after.assert_not_awaited()
         error_hook.assert_awaited_once()
         mock_payments.facilitator.settle_permissions.assert_called_once()
+
+    @pytest.mark.parametrize(
+        "status", [400, 401, 402, 403, 409, 408, 425, 429, 500, 503, None]
+    )
+    def test_raised_settlement_policy(self, mock_payments, valid_token, status, caplog):
+        error = PaymentsError("private settlement detail", "BCK.X402.TEST")
+        error.http_status = status
+        mock_payments.facilitator.settle_permissions.side_effect = error
+        after = AsyncMock()
+        error_hook = AsyncMock(return_value=None)
+        app = FastAPI()
+        app.add_middleware(
+            PaymentMiddleware,
+            payments=mock_payments,
+            routes={"GET /paid": {"plan_id": "test-plan-123", "credits": 1}},
+            options=PaymentMiddlewareOptions(
+                on_after_settle=after, on_payment_error=error_hook
+            ),
+        )
+
+        @app.get("/paid")
+        async def paid():
+            return JSONResponse({"answer": "protected output"})
+
+        with TestClient(app) as client:
+            response = client.get(
+                "/paid", headers={X402_HEADERS["PAYMENT_SIGNATURE"]: valid_token}
+            )
+        refused = status in (400, 401, 402, 403, 409)
+        assert response.status_code == (402 if refused else 200)
+        assert ("protected output" in response.text) is not refused
+        assert "private settlement detail" not in response.text
+        assert X402_HEADERS["PAYMENT_RESPONSE"] not in response.headers
+        after.assert_not_awaited()
+        error_hook.assert_awaited_once()
+        mock_payments.facilitator.settle_permissions.assert_called_once()
+        if not refused:
+            assert "outcome unknown" in caplog.text
 
     @pytest.mark.parametrize("streamed", [False, True])
     @pytest.mark.parametrize("hook_raises", [False, True])
