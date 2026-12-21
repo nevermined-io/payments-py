@@ -4463,14 +4463,14 @@ files = [
 
 [[package]]
 name = "python-socketio"
-version = "5.19.0"
+version = "5.20.0"
 description = "Socket.IO server and client for Python"
 optional = false
 python-versions = ">=3.8"
 groups = ["main"]
 files = [
-    {file = "python_socketio-5.19.0-py3-none-any.whl", hash = "sha256:23146e7f687f9c2e4e33f0daa0c46a21a57173c3b4d4e3193a99a0421e42c856"},
-    {file = "python_socketio-5.19.0.tar.gz", hash = "sha256:86a7119eb8c96ce647c12270bae3e7c6d7738cdfcd59715be1a4c18d1f57f8a5"},
+    {file = "python_socketio-5.20.0-py3-none-any.whl", hash = "sha256:e4237184d9c0b528583f78efac9192c4597b9e8aba9c516a546635241dc4e73c"},
+    {file = "python_socketio-5.20.0.tar.gz", hash = "sha256:095733dc7d6812ca26befdcaba3972c54c882675fd2bfc428cc6e66bbbe38194"},
 ]
 
 [package.dependencies]
@@ -5101,15 +5101,15 @@ full = ["httpx (>=0.27.0,<0.29.0)", "httpx2 (>=2.0.0)", "itsdangerous", "jinja2"
 
 [[package]]
 name = "strands-agents"
-version = "1.69.0"
+version = "1.70.0"
 description = "A model-driven approach to building AI agents in just a few lines of code"
 optional = true
 python-versions = ">=3.10"
 groups = ["main"]
 markers = "extra == \"strands\""
 files = [
-    {file = "strands_agents-1.69.0-py3-none-any.whl", hash = "sha256:6b814764e8679ca609b5d09df3cd8ce442cdd09f5c8d3bccecbed48ca24854b9"},
-    {file = "strands_agents-1.69.0.tar.gz", hash = "sha256:591f4da5407a7635793c09af3e1fc4ed351a0c4737e01126c4f2632e99962977"},
+    {file = "strands_agents-1.70.0-py3-none-any.whl", hash = "sha256:8bb960c7b7d9f4d75ef3478e442d658714cf640f3c4c611605613b0309f29691"},
+    {file = "strands_agents-1.70.0.tar.gz", hash = "sha256:afa50b443a4d39f012c068b061fb47fa5c7a4f48bd63450c4fc11c4090c487cb"},
 ]
 
 [package.dependencies]
@@ -5125,11 +5125,11 @@ opentelemetry-sdk = ">=1.30.0,<2.0.0"
 pydantic = ">=2.4.0,<3.0.0"
 pyyaml = ">=6.0.0,<7.0.0"
 typing-extensions = ">=4.13.2,<5.0.0"
-watchdog = ">=6.0.0,<7.0.0"
+watchdog = ">=6.0.0,<8.0.0"
 
 [package.extras]
 a2a = ["a2a-sdk (>=0.3.0,<0.4.0)", "a2a-sdk[sql] (>=0.3.0,<0.4.0)", "fastapi (>=0.133.0,<1.0.0)", "httpx (>=0.28.1,<1.0.0)", "starlette (>=1.0.0,<2.0.0)", "uvicorn (>=0.34.2,<1.0.0)"]
-all = ["a2a-sdk (>=0.3.0,<0.4.0)", "a2a-sdk[sql] (>=0.3.0,<0.4.0)", "anthropic (>=0.21.0,<3.0.0)", "aws-bedrock-token-generator (>=1.1.0,<2.0.0)", "aws-sdk-bedrock-runtime[awscrt] (>=0.11.0,<0.12.0) ; python_version >= \"3.12\"", "awscrt (==0.32.2) ; python_version >= \"3.12\"", "beautifulsoup4 (>=4.13.0,<5.0.0)", "boto3-stubs[sagemaker-runtime] (>=1.26.0,<2.0.0)", "cedar-policy-mcp-schema-generator (==0.7.0)", "cedarpy (==4.12.2)", "dogwood-aws (>=1.2.0,<2.0.0)", "fastapi (>=0.133.0,<1.0.0)", "genai-prices (>=0.2.4,<0.3) ; python_version >= \"3.11\"", "google-genai (>=1.68.0,<3.0.0)", "google-genai (>=2.0.0,<3.0.0)", "httpx (>=0.28.1,<1.0.0)", "litellm (>=1.75.9,<1.107.0)", "llama-api-client (>=0.1.0,<1.0.0)", "markdownify (>=1.2.0,<2.0.0)", "mistralai (>=2.0.0,<4.0.0)", "numpy (>=2.0.0,<3.0.0)", "ollama (>=0.5.0,<1.0.0)", "openai (>=1.68.0,<4.0.0)", "opentelemetry-exporter-otlp-proto-http (>=1.30.0,<2.0.0)", "opentelemetry-processor-baggage (>=0.51b0,<1.0b0)", "prompt-toolkit (>=3.0.0,<4.0.0)", "pywebrtc-audio (>=0.2.0,<0.3.0)", "rich (>=15.0.0,<16.0.0)", "smithy-aws-core (>=0.11.0,<0.12.0) ; python_version >= \"3.12\"", "smithy-core (>=0.8.0,<0.9.0) ; python_version >= \"3.12\"", "smithy-http[awscrt] (==0.5.0) ; python_version >= \"3.12\"", "sphinx (>=5.0.0,<10.0.0)", "sphinx-autodoc-typehints (>=1.12.0,<4.0.0)", "sphinx-rtd-theme (>=1.0.0,<4.0.0)", "starlette (>=1.0.0,<2.0.0)", "uvicorn (>=0.34.2,<1.0.0)", "websockets (>=16.0.0,<17.0.0)", "writer-sdk (>=2.2.0,<4.0.0)"]
+all = ["a2a-sdk (>=0.3.0,<0.4.0)", "a2a-sdk[sql] (>=0.3.0,<0.4.0)", "anthropic (>=0.21.0,<3.0.0)", "aws-bedrock-token-generator (>=1.1.0,<2.0.0)", "aws-sdk-bedrock-runtime[awscrt] (>=0.11.0,<0.12.0) ; python_version >= \"3.12\"", "awscrt (==0.32.2) ; python_version >= \"3.12\"", "beautifulsoup4 (>=4.13.0,<5.0.0)", "boto3-stubs[sagemaker-runtime] (>=1.26.0,<2.0.0)", "cedar-policy-mcp-schema-generator (==0.8.0)", "cedarpy (==4.12.2)", "dogwood-aws (>=1.2.0,<2.0.0)", "fastapi (>=0.133.0,<1.0.0)", "genai-prices (>=0.2.4,<0.3) ; python_version >= \"3.11\"", "google-genai (>=1.68.0,<3.0.0)", "google-genai (>=2.0.0,<3.0.0)", "httpx (>=0.28.1,<1.0.0)", "litellm (>=1.75.9,<1.114.0)", "llama-api-client (>=0.1.0,<1.0.0)", "markdownify (>=1.2.0,<2.0.0)", "mistralai (>=2.0.0,<4.0.0)", "numpy (>=2.0.0,<3.0.0)", "ollama (>=0.5.0,<1.0.0)", "openai (>=1.68.0,<4.0.0)", "opentelemetry-exporter-otlp-proto-http (>=1.30.0,<2.0.0)", "opentelemetry-processor-baggage (>=0.51b0,<1.0b0)", "prompt-toolkit (>=3.0.0,<4.0.0)", "pydantic-monty (>=1.6.0,<2.0.0)", "pywebrtc-audio (>=0.2.0,<0.3.0)", "rich (>=15.0.0,<16.0.0)", "smithy-aws-core (>=0.11.0,<0.12.0) ; python_version >= \"3.12\"", "smithy-core (>=0.8.0,<0.9.0) ; python_version >= \"3.12\"", "smithy-http[awscrt] (==0.5.0) ; python_version >= \"3.12\"", "sphinx (>=5.0.0,<10.0.0)", "sphinx-autodoc-typehints (>=1.12.0,<4.0.0)", "sphinx-rtd-theme (>=1.0.0,<4.0.0)", "starlette (>=1.0.0,<2.0.0)", "uvicorn (>=0.34.2,<1.0.0)", "websockets (>=16.0.0,<17.0.0)", "writer-sdk (>=2.2.0,<4.0.0)"]
 anthropic = ["anthropic (>=0.21.0,<3.0.0)"]
 bidi = ["aws-sdk-bedrock-runtime[awscrt] (>=0.11.0,<0.12.0) ; python_version >= \"3.12\"", "awscrt (==0.32.2) ; python_version >= \"3.12\"", "smithy-aws-core (>=0.11.0,<0.12.0) ; python_version >= \"3.12\"", "smithy-core (>=0.8.0,<0.9.0) ; python_version >= \"3.12\"", "smithy-http[awscrt] (==0.5.0) ; python_version >= \"3.12\""]
 bidi-aec = ["numpy (>=2.0.0,<3.0.0)", "pywebrtc-audio (>=0.2.0,<0.3.0)"]
@@ -5139,18 +5139,19 @@ bidi-io = ["prompt-toolkit (>=3.0.0,<4.0.0)", "rich (>=15.0.0,<16.0.0)"]
 bidi-openai = ["websockets (>=16.0.0,<17.0.0)"]
 bidi-openai-live = ["openai[realtime] (>=3.35.1,<4.0.0)"]
 bidi-pyaudio = ["pyaudio (>=0.2.0,<0.3.0)"]
-cedar = ["cedar-policy-mcp-schema-generator (==0.7.0)", "cedarpy (==4.12.2)"]
+cedar = ["cedar-policy-mcp-schema-generator (==0.8.0)", "cedarpy (==4.12.2)"]
 cost-estimator = ["genai-prices (>=0.2.4,<0.3) ; python_version >= \"3.11\""]
-dev = ["commitizen (>=4.4.0,<5.0.0)", "hatch (>=1.0.0,<2.0.0)", "moto (>=5.1.0,<6.0.0)", "mypy (>=2.0.0,<3.0.0)", "pre-commit (>=3.2.0,<4.7.0)", "pytest (>=9.0.0,<10.0.0)", "pytest-asyncio (>=1.0.0,<1.5.0)", "pytest-cov (>=7.0.0,<8.0.0)", "pytest-timeout (>=2.0.0,<3.0.0)", "pytest-xdist (>=3.0.0,<4.0.0)", "ruff (>=0.16.0,<0.18.0)", "tenacity (>=9.0.0,<10.0.0)"]
+dev = ["commitizen (>=4.4.0,<5.0.0)", "hatch (>=1.0.0,<2.0.0)", "moto (>=5.1.0,<5.2.7)", "mypy (>=2.0.0,<3.0.0)", "pre-commit (>=3.2.0,<4.7.0)", "pytest (>=9.0.0,<10.0.0)", "pytest-asyncio (>=1.0.0,<1.5.0)", "pytest-cov (>=7.0.0,<8.0.0)", "pytest-timeout (>=2.0.0,<3.0.0)", "pytest-xdist (>=3.0.0,<4.0.0)", "ruff (>=0.16.0,<0.18.0)", "tenacity (>=9.0.0,<10.0.0)"]
 docs = ["sphinx (>=5.0.0,<10.0.0)", "sphinx-autodoc-typehints (>=1.12.0,<4.0.0)", "sphinx-rtd-theme (>=1.0.0,<4.0.0)"]
 dogwood = ["dogwood-aws (>=1.2.0,<2.0.0)"]
 gemini = ["google-genai (>=1.68.0,<3.0.0)"]
-litellm = ["litellm (>=1.75.9,<1.107.0)", "openai (>=1.68.0,<4.0.0)"]
+litellm = ["litellm (>=1.75.9,<1.114.0)", "openai (>=1.68.0,<4.0.0)"]
 llamaapi = ["llama-api-client (>=0.1.0,<1.0.0)"]
 mistral = ["mistralai (>=2.0.0,<4.0.0)"]
 ollama = ["ollama (>=0.5.0,<1.0.0)"]
 openai = ["aws-bedrock-token-generator (>=1.1.0,<2.0.0)", "openai (>=1.68.0,<4.0.0)"]
 otel = ["opentelemetry-exporter-otlp-proto-http (>=1.30.0,<2.0.0)", "opentelemetry-processor-baggage (>=0.51b0,<1.0b0)"]
+programmatic-tool-caller = ["pydantic-monty (>=1.6.0,<2.0.0)"]
 sagemaker = ["boto3-stubs[sagemaker-runtime] (>=1.26.0,<2.0.0)", "openai (>=1.68.0,<4.0.0)"]
 web-fetch = ["beautifulsoup4 (>=4.13.0,<5.0.0)", "markdownify (>=1.2.0,<2.0.0)"]
 writer = ["writer-sdk (>=2.2.0,<4.0.0)"]
@@ -6330,4 +6331,4 @@ traceloop = ["traceloop-sdk"]
 [metadata]
 lock-version = "2.1"
 python-versions = "^3.10"
-content-hash = "0ca894b22e1c021d3cdd0d667c7d8205af9d1b8dc6f4ef53a04b4e0e6b1d984b"
+content-hash = "0477a415b4bb034406353fb80ade5282737dd18e98d9b2577d6b14413af7c72d"
