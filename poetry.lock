@@ -3654,6 +3654,7 @@ files = [
     {file = "orjson-3.13.0-cp315-cp315-win_arm64.whl", hash = "sha256:f5c05a8fee59309f537590a1ff12d3c1009c485e96a50a9ac60dd085c09d0fc0"},
     {file = "orjson-3.13.0.tar.gz", hash = "sha256:d1de5eb04485110c5da4c657e49168995d55e076b1ce60f1a042e254f4186c4f"},
 ]
+markers = {main = "(extra == \"langchain\" or extra == \"langsmith\") and platform_python_implementation != \"PyPy\""}
 
 [[package]]
 name = "ormsgpack"
@@ -5094,15 +5095,15 @@ full = ["httpx (>=0.27.0,<0.29.0)", "httpx2 (>=2.0.0)", "itsdangerous", "jinja2"
 
 [[package]]
 name = "strands-agents"
-version = "1.70.0"
+version = "1.71.0"
 description = "A model-driven approach to building AI agents in just a few lines of code"
 optional = true
 python-versions = ">=3.10"
 groups = ["main"]
 markers = "extra == \"strands\""
 files = [
-    {file = "strands_agents-1.70.0-py3-none-any.whl", hash = "sha256:8bb960c7b7d9f4d75ef3478e442d658714cf640f3c4c611605613b0309f29691"},
-    {file = "strands_agents-1.70.0.tar.gz", hash = "sha256:afa50b443a4d39f012c068b061fb47fa5c7a4f48bd63450c4fc11c4090c487cb"},
+    {file = "strands_agents-1.71.0-py3-none-any.whl", hash = "sha256:eea9fa5eb18017c0bc52efdc32fb7aaaec2565964c7ca230ee189b408cfc3c28"},
+    {file = "strands_agents-1.71.0.tar.gz", hash = "sha256:3790db0a3e2d4eba9ca30210b45463df2945b81e3c8e04ab2ee6dbd36b8637da"},
 ]
 
 [package.dependencies]
@@ -6324,4 +6325,4 @@ traceloop = ["traceloop-sdk"]
 [metadata]
 lock-version = "2.1"
 python-versions = "^3.10"
-content-hash = "0477a415b4bb034406353fb80ade5282737dd18e98d9b2577d6b14413af7c72d"
+content-hash = "e64c6508043a5868c3fc5e5bbe45c3ca7d5438a1d854756300ed8e401dec569c"
