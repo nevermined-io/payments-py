@@ -3,6 +3,7 @@ Paywall decorator for MCP handlers (tools, resources, prompts).
 """
 
 import logging
+import uuid
 from typing import Any, Awaitable, Callable, Dict, Optional
 
 from ..utils.errors import ERROR_CODES, create_rpc_error, SettlementFailedError
@@ -349,11 +350,15 @@ class PaywallDecorator:
             endpoint: Optional primary endpoint URL (logical URL).
             fallback_endpoint: Optional fallback endpoint URL (HTTP URL).
             http_verb: Optional HTTP method.
+            agent_request_id: Optional request ID returned by verify.
 
         Returns:
             Dictionary containing success status, transaction hash, credits redeemed,
             and errorReason if applicable.
         """
+        # One key for both attempts below: the first may have charged the card
+        # before it failed.
+        idempotency_key = agent_request_id or str(uuid.uuid4())
         try:
             if credits and int(credits) > 0 and plan_id:
                 payment_required = build_payment_required(
@@ -370,6 +375,7 @@ class PaywallDecorator:
                         x402_access_token=token,
                         max_amount=str(int(credits)),
                         agent_request_id=agent_request_id,
+                        idempotency_key=idempotency_key,
                     )
                 )
                 settle_success = settle_result.success
@@ -418,6 +424,7 @@ class PaywallDecorator:
                             x402_access_token=token,
                             max_amount=str(int(credits)),
                             agent_request_id=agent_request_id,
+                            idempotency_key=idempotency_key,
                         )
                     )
                     settle_success = settle_result.success

@@ -716,6 +716,10 @@ class TestSettleFallbackRetry:
         fallback_pr = settle_mock.call_args_list[1].kwargs["payment_required"]
         assert fallback_pr.resource.url == http_url
         assert fallback_pr.resource.url != "POST"
+        # Both attempts settle under one key, so a first attempt that charged is
+        # not charged again.
+        keys = [c.kwargs["idempotency_key"] for c in settle_mock.call_args_list]
+        assert keys[0] and keys[0] == keys[1]
         assert result["content"][0]["text"] == "ok"
 
 

@@ -67,6 +67,9 @@ def _stringify_unsafe_ints(value: Any) -> Any:
 # `apps/api/src/common/guards/current-org-context.guard.ts` (nvm-monorepo).
 CURRENT_ORG_ID_HEADER = "X-Current-Org-Id"
 
+# Makes a card settle safe to retry: the backend charges once per key.
+IDEMPOTENCY_KEY_HEADER = "Idempotency-Key"
+
 # Allowlist for the per-call ``extra_headers`` argument on
 # :meth:`get_backend_http_options`. Mirrors the TS source-of-truth
 # (`ALLOWED_EXTRA_HEADERS` in `payments/src/api/base-payments.ts`): without
@@ -74,7 +77,7 @@ CURRENT_ORG_ID_HEADER = "X-Current-Org-Id"
 # through the new per-call header channel and override the SDK's own
 # auth, escalating any per-call workspace targeting path into a
 # header-injection surface.
-ALLOWED_EXTRA_HEADERS = frozenset({CURRENT_ORG_ID_HEADER})
+ALLOWED_EXTRA_HEADERS = frozenset({CURRENT_ORG_ID_HEADER, IDEMPOTENCY_KEY_HEADER})
 
 
 class BasePaymentsAPI:
