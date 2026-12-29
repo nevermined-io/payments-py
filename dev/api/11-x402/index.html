@@ -2391,7 +2391,7 @@ never asked for one.</p>
 <a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a><span class="k">else</span><span class="p">:</span>
 <a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Settlement failed: </span><span class="si">{</span><span class="n">settlement</span><span class="o">.</span><span class="n">error_reason</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
-<p><code>settle_permissions</code> also accepts two optional pricing parameters, omitted from the request unless set:</p>
+<p><code>settle_permissions</code> also accepts these optional parameters, omitted from the request unless set:</p>
 <table>
 <thead>
 <tr>
@@ -2411,8 +2411,44 @@ never asked for one.</p>
 <td><code>int</code></td>
 <td>Margin percentage (0–10) for credit calculation. Mutually exclusive with <code>max_amount</code> when <code>agent_request_id</code> is provided</td>
 </tr>
+<tr>
+<td><code>idempotency_key</code></td>
+<td><code>str</code></td>
+<td>Makes a card settle safe to retry, see below</td>
+</tr>
 </tbody>
 </table>
+<p><strong>Retrying a settle.</strong> A card settle (<code>nvm:card-delegation</code>) repeated with the same key returns the
+first result and never charges the card again. The key is <code>idempotency_key</code> or, without it,
+<code>agent_request_id</code> (unless <code>batch</code> is true). With neither, a retry charges again. Use a new key for
+each paid operation (<code>str(uuid.uuid4())</code>) and keep it across retries of that operation.</p>
+<table>
+<thead>
+<tr>
+<th>Error code</th>
+<th>Meaning</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BCK.X402.0066</code></td>
+<td>A settle with this key is still in progress</td>
+<td>Retry later with the same key</td>
+</tr>
+<tr>
+<td><code>BCK.X402.0067</code></td>
+<td>The key was used for another amount</td>
+<td>Use a new key for a new operation</td>
+</tr>
+<tr>
+<td><code>BCK.X402.0048</code></td>
+<td>The card may have been charged</td>
+<td>Do not settle again under a new key</td>
+</tr>
+</tbody>
+</table>
+<p>Crypto settles (<code>nvm:erc4337</code>) ignore <code>idempotency_key</code>.</p>
 <p>A settle the backend accepts but cannot complete comes back as <code>success=False</code> with an <code>error_reason</code> (rather than raising); the SDK logs a warning in that case — do not treat the request as paid without checking <code>settlement.success</code>.</p>
 <h3 id="settlement-response">Settlement Response<a class="headerlink" href="#settlement-response" title="Permanent link">&para;</a></h3>
 <table>
