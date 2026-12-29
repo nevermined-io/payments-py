@@ -151,3 +151,27 @@ class TestSuccessNotTrueWarns:
             )
         assert result.success is True
         assert "did not settle" not in caplog.text
+
+
+class TestIdempotencyKeyHeader:
+    @pytest.mark.parametrize(
+        "key, header",
+        [
+            (None, None),
+            ("op-1", '"op-1"'),
+            ('a, "b" \\c', '"a, \\"b\\" \\\\c"'),
+        ],
+    )
+    @patch("payments_py.x402.facilitator_api.requests.post")
+    def test_sent_as_a_quoted_header_only_when_given(
+        self, mock_post, mock_options, key, header
+    ):
+        mock_post.return_value = _ok_response()
+        FacilitatorAPI(mock_options).settle_permissions(
+            payment_required=PAYMENT_REQUIRED,
+            x402_access_token="tok",
+            idempotency_key=key,
+        )
+        headers = mock_post.call_args.kwargs["headers"]
+        assert headers.get("Idempotency-Key") == header
+        assert "idempotencyKey" not in _sent_body(mock_post)

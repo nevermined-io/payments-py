@@ -60,7 +60,7 @@ import requests
 from typing import Optional
 from payments_py.common.payments_error import PaymentsError
 from payments_py.common.types import PaymentOptions
-from payments_py.api.base_payments import BasePaymentsAPI
+from payments_py.api.base_payments import BasePaymentsAPI, IDEMPOTENCY_KEY_HEADER
 from payments_py.api.nvm_api import (
     API_URL_VERIFY_PERMISSIONS,
     API_URL_SETTLE_PERMISSIONS,
@@ -153,6 +153,7 @@ class FacilitatorAPI(BasePaymentsAPI):
         agent_request_id: Optional[str] = None,
         batch: Optional[bool] = None,
         margin_percent: Optional[int] = None,
+        idempotency_key: Optional[str] = None,
     ) -> SettleResponse:
         """
         Settle (burn) credits from a subscriber's payment plan.
@@ -172,6 +173,11 @@ class FacilitatorAPI(BasePaymentsAPI):
             margin_percent: Margin percentage (0-10) for credit calculation. Mutually
                 exclusive with ``max_amount`` when ``agent_request_id`` is provided.
                 Optional; omitted from the request when None.
+            idempotency_key: Makes a card settle (``nvm:card-delegation``) safe to
+                retry: repeat the call with the same key and the first result comes
+                back, with no second charge. Use a new value (a UUID) for each paid
+                operation, at most 256 characters. Defaults to ``agent_request_id``
+                unless ``batch`` is true.
 
         Returns:
             SettleResponse with success boolean and transaction details
@@ -202,7 +208,13 @@ class FacilitatorAPI(BasePaymentsAPI):
         # The backend /settle endpoint runs an OPTIONAL guard that tolerates the
         # header's absence today, so this is non-breaking; it pre-positions for
         # the later strict-guard flip. See nevermined-io/nvm-monorepo#1570.
-        options = self.get_backend_http_options("POST", body)
+        extra_headers = None
+        if idempotency_key is not None:
+            # A quoted string (RFC 9651), so a key holding a comma is not read as
+            # two headers.
+            escaped = idempotency_key.replace("\\", "\\\\").replace('"', '\\"')
+            extra_headers = {IDEMPOTENCY_KEY_HEADER: f'"{escaped}"'}
+        options = self.get_backend_http_options("POST", body, extra_headers)
 
         try:
             response = requests.post(url, **options)

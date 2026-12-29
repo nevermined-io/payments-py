@@ -104,6 +104,7 @@ class PaymentsMock:
                 max_amount=None,
                 x402_access_token=None,
                 agent_request_id=None,
+                idempotency_key=None,
             ):
                 # Extract plan_id from Pydantic model or dict
                 plan_id = None
@@ -349,6 +350,7 @@ def test_propagates_error_on_settle_when_configured():
                     max_amount=None,
                     x402_access_token=None,
                     agent_request_id=None,
+                    idempotency_key=None,
                 ):
                     raise RuntimeError("settle failed")
 
@@ -555,6 +557,7 @@ class PaymentsMockWithX402Context:
                 max_amount=None,
                 x402_access_token=None,
                 agent_request_id=None,
+                idempotency_key=None,
             ):
                 plan_id = None
                 if payment_required:
@@ -767,6 +770,7 @@ class PaymentsMockWithAgentRequest:
                 max_amount=None,
                 x402_access_token=None,
                 agent_request_id=None,
+                idempotency_key=None,
             ):
                 self._parent.calls.append(
                     ("settle", x402_access_token, int(max_amount), agent_request_id)
