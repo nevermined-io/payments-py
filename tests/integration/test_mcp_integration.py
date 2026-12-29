@@ -45,6 +45,7 @@ class PaymentsMinimal:
                 max_amount=None,
                 x402_access_token=None,
                 agent_request_id=None,
+                idempotency_key=None,
             ):
                 return make_settle_response(
                     success=True, transaction="0x123", credits_redeemed=str(max_amount)
@@ -127,6 +128,7 @@ def test_context_integration_with_real_like_data():
                     max_amount=None,
                     x402_access_token=None,
                     agent_request_id=None,
+                    idempotency_key=None,
                 ):
                     return make_settle_response(
                         success=True,

@@ -16,6 +16,7 @@ from payments_py.api.base_payments import (
     ALLOWED_EXTRA_HEADERS,
     BasePaymentsAPI,
     CURRENT_ORG_ID_HEADER,
+    IDEMPOTENCY_KEY_HEADER,
     _JS_MAX_SAFE_INTEGER,
     _stringify_unsafe_ints,
 )
@@ -125,10 +126,13 @@ class TestExtraHeadersAllowlist:
     tests pin the allowlist (mirror of TS ``ALLOWED_EXTRA_HEADERS``).
     """
 
-    def test_allowlist_includes_only_current_org_id_header(self):
+    def test_allowlist_membership(self):
         # Hard-coded membership check — drift here implies the security
         # surface widened. Any addition must be a deliberate review item.
-        assert ALLOWED_EXTRA_HEADERS == {CURRENT_ORG_ID_HEADER}
+        assert ALLOWED_EXTRA_HEADERS == {
+            CURRENT_ORG_ID_HEADER,
+            IDEMPOTENCY_KEY_HEADER,
+        }
 
     def test_current_org_id_header_passes_through(self):
         bp = _bp_with_safe_jwt()
